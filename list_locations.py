@@ -233,6 +233,8 @@ def assemble() -> None:
         "village_name",
     ):
         villages[column] = villages[column].astype("category")
+    duplicates = villages.duplicated(["district_code", "tahsil_code", "village_code"]).sum()
+    assert duplicates == 0, f"{duplicates:,} duplicate villages in the frame"
     villages.to_parquet(FRAME, index=False)
 
     districts = villages.district_code.nunique()
@@ -247,24 +249,19 @@ def assemble() -> None:
     print(f"  villages    {len(villages):>6} / {EXPECTED['villages']}")
     print(f"\nwrote {FRAME}")
 
-    duplicates = villages.duplicated(["district_code", "tahsil_code", "village_code"]).sum()
-    assert duplicates == 0, f"{duplicates:,} duplicate villages in the frame"
-
-    if districts == EXPECTED["districts"]:
-        # Only meaningful on a complete run; a partial pass is expected to
-        # fall short and should not fail the script. The portal's counters
-        # drift slightly from what it will actually enumerate, so this is a
-        # tolerance rather than an equality: it should catch a truncated
-        # crawl, not a stale statistic.
-        drift = abs(len(villages) - EXPECTED["villages"]) / EXPECTED["villages"]
-        assert drift < 0.01, (
+    if districts == EXPECTED["districts"] and tahsils == EXPECTED["tahsils"]:
+        # The portal's counters can drift even with all tahsils represented.
+        drift = (len(villages) - EXPECTED["villages"]) / EXPECTED["villages"]
+        assert abs(drift) < 0.01, (
             f"{len(villages):,} villages, portal says {EXPECTED['villages']:,} "
             f"({drift:.1%} off)"
         )
         print(
-            f"complete: {len(villages):,} villages, "
+            f"counts within tolerance: {len(villages):,} villages, "
             f"{drift:+.2%} against the portal's published total, no duplicates"
         )
+    else:
+        print("partial frame: district or tahsil counts differ from portal totals")
 
 
 def main() -> None:

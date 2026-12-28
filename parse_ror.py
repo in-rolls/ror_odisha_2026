@@ -402,6 +402,8 @@ def build(records: list[dict]) -> pd.DataFrame:
                         "fetched_at": record["fetched_at"],
                     }
                 )
+        if seq == 0:
+            logger_counts["no_tenant_rows"] += 1
     frame = pd.DataFrame(rows)
     if frame.empty:
         return frame
@@ -414,6 +416,9 @@ def build(records: list[dict]) -> pd.DataFrame:
     return frame
 
 
+VILLAGE_KEY = ["district_code", "tahsil_code", "village_code"]
+
+
 def check(frame: pd.DataFrame) -> None:
     """Assert the invariants that a drifted parser would violate.
 
@@ -423,13 +428,7 @@ def check(frame: pd.DataFrame) -> None:
     Raises:
         AssertionError: If an invariant fails.
     """
-    keys = [
-        "district_code",
-        "tahsil_code",
-        "village_code",
-        "khatiyan_value",
-        "tenant_seq",
-    ]
+    keys = [*VILLAGE_KEY, "khatiyan_value", "tenant_seq"]
     duplicates = int(frame.duplicated(keys).sum())
     assert duplicates == 0, f"{duplicates:,} duplicate tenant rows"
 
@@ -456,24 +455,32 @@ def main() -> None:
     if not arguments.ror.is_dir():
         raise SystemExit("no fetched RoRs; run fetch_ror.py first")
 
+    logger_counts.clear()
     records = read_checkpoints(arguments.ror)
     print(f"{len(records):,} khatiyan records read")
     frame = build(records)
-    if frame.empty:
-        raise SystemExit("no tenant rows parsed")
 
     print(
-        f"  {logger_counts['khatiyan_ok']:,} with cells, "
+        f"  {logger_counts['khatiyan_ok']:,} successful, "
+        f"{logger_counts['no_tenant_rows']:,} with no tenant rows, "
         f"{logger_counts['khatiyan_failed']:,} failed, "
-        f"{logger_counts['cell_unparsed']:,} cells unparsed"
+        f"{logger_counts['cell_unparsed']:,} entries without names"
     )
+    print(
+        f"  {logger_counts['partial_line']:,} invalid JSON lines, "
+        f"{logger_counts['truncated_file']:,} truncated files, "
+        f"{logger_counts['unreadable_file']:,} unreadable files"
+    )
+    if frame.empty:
+        raise SystemExit("no tenant rows parsed")
     check(frame)
 
     table = pa.Table.from_pandas(frame, schema=SCHEMA, preserve_index=False)
     pq.write_table(table, arguments.out, compression="zstd")
 
     print(f"\n{len(frame):,} tenant rows, {frame.name_or.nunique():,} distinct names")
-    print(f"  districts {frame.district_name.nunique()}, villages {frame.village_code.nunique():,}")
+    villages = frame.groupby(VILLAGE_KEY, observed=True).ngroups
+    print(f"  districts {frame.district_code.nunique()}, villages {villages:,}")
     print(f"  castes    {frame.caste_or.nunique()}")
     print(f"\nwrote {arguments.out} ({arguments.out.stat().st_size / 1024:.0f} KB)")
 
