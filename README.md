@@ -20,8 +20,9 @@ which is Ainthu Dwibedi, father Baidyanath Dwibedi, caste Brahmin, of Nijgaon.
 The four fields sit in one free-text cell behind `ପି:` / `ଜା:` / `ବା:`
 markers, so the parse is a marker scan rather than a column read.
 
-The portal publishes its own totals, and they are the only external check on
-whether an enumeration is complete:
+The portal totals provide a check on the size of the village frame. Matching
+totals alone cannot establish that every village is present. The parser counts
+villages with tenant rows by district, tahsil and village code.
 
 | | portal says | collected |
 | --- | --- | --- |
@@ -39,15 +40,17 @@ suffix — `ସଉରା ଖ୍ରୀଷ୍ଟିୟାନ` (Saura Christian), `
 Christian), `କନ୍ଧ ଖ୍ରୀଷ୍ଟିୟାନ`, `ଶବର ଖ୍ରୀଷ୍ଟିୟାନ` — across 27 spelling
 variants that a crosswalk has to fold.
 
-**Muslim is never marked.** Four rows in 57,969 carried anything Muslim, in
-districts that are 5–7% Muslim. There is a plausible mechanism: conversion to
-Christianity strips Scheduled Caste status under the Constitution (Scheduled
-Castes) Order, 1950, so it is legally salient and recorded, and nothing
-analogous applies to Muslims.
+**Muslim markers are rare in the sample.** Four rows in 57,969 carried
+anything Muslim, in districts that are 5–7% Muslim. Those percentages refer
+to district populations. The rows count tenant occurrences on holdings.
 
-**So an unmarked row is not evidence of not-Muslim.** It is Hindu-or-Muslim,
-and any adapter built on this must contribute Hindu and Christian evidence
-only, never a Muslim negative.
+Paragraph 3 of the [Constitution (Scheduled Castes) Order, 1950, as amended](https://socialjustice.gov.in/writereaddata/UploadFile/scorder1950.pdf)
+limits recognition to people professing Hinduism, Sikhism or Buddhism. It
+therefore does not explain why Christian and Muslim markers appear at
+different rates.
+
+**An unmarked row leaves religion unknown.** An adapter should never use
+the absence of a marker as a Muslim negative or a Hindu positive.
 
 Two further limits. The records are settlement-era — the sample above was last
 published 25/08/1980 — so the caste is as recorded then. And they cover
