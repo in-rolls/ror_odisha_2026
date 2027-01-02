@@ -3,7 +3,7 @@ name = "odisha-ror"
 version = "0.1.0"
 description = "Odisha Record-of-Rights land records: tenant name, father, caste and residence"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 license = { text = "MIT" }
 authors = [{ name = "Gaurav Sood" }]
 keywords = ["odisha", "land-records", "bhulekh", "caste", "india", "scraper"]
@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 py-modules = ["bhulekh", "list_locations", "fetch_ror", "parse_ror", "pdf_ror"]
 
 [tool.black]
-target-version = ["py311"]
+target-version = ["py314"]
 line-length = 100
 
 [tool.isort]
